@@ -1,0 +1,32 @@
+
+name: Automated Release & Changelog
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Kode Sumber
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Buat Arsip Rilis & Checksum SHA-256 (Audit Integritas)
+        run: |
+          zip -r app-${{ github.ref_name }}.zip . -x "*.git*"
+          sha256sum app-${{ github.ref_name }}.zip > app-${{ github.ref_name }}.zip.sha256
+
+      - name: Publikasi GitHub Release & Auto Release Notes
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            app-${{ github.ref_name }}.zip
+            app-${{ github.ref_name }}.zip.sha256
